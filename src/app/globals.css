@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-white text-obsidian-950 antialiased transition-colors duration-200 dark:bg-obsidian-950 dark:text-slate-100;
+  }
+}
+
+@layer utilities {
+  .glass-panel {
+    @apply bg-white/85 backdrop-blur-md border border-slate-200/80 dark:bg-obsidian-900/85 dark:border-obsidian-700/80;
+  }
+
+  .gradient-text {
+    @apply bg-gradient-to-r from-seli-blue to-seli-red bg-clip-text text-transparent;
+  }
+
+  .seli-accent-bar {
+    @apply h-0.5 bg-gradient-to-r from-seli-blue via-seli-blue-light to-seli-red;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
