@@ -1,6 +1,6 @@
 import crypto from 'crypto';
-import fs from 'fs/promises';
 import path from 'path';
+import { db } from './db';
 
 const ALLOWED_IMAGE_TYPES: Record<string, string> = {
   'image/jpeg': '.jpg',
@@ -17,6 +17,10 @@ const ALLOWED_DOC_TYPES: Record<string, string> = {
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024; // 5MB
 const MAX_DOC_SIZE = 10 * 1024 * 1024; // 10MB for PDF technical datasheets
 
+/**
+ * Serverless-safe media storage backed by Prisma MediaAsset.
+ * Persists images & PDFs cleanly on both local SQLite and Vercel PostgreSQL.
+ */
 export async function saveUploadedFile(
   buffer: Buffer,
   mimeType: string,
@@ -35,14 +39,23 @@ export async function saveUploadedFile(
   }
 
   const fileName = `${Date.now()}-${crypto.randomBytes(8).toString('hex')}${ext}`;
-  const uploadDir = path.join(process.cwd(), 'public', 'uploads');
-  await fs.mkdir(uploadDir, { recursive: true });
-  await fs.writeFile(path.join(uploadDir, fileName), buffer);
+  const assetType = isImage ? 'IMAGE' : 'DOCUMENT';
+
+  const asset = await db.mediaAsset.create({
+    data: {
+      fileName,
+      mimeType,
+      type: assetType,
+      dataBase64: buffer.toString('base64'),
+      sizeBytes: buffer.byteLength,
+    },
+    select: { id: true, fileName: true, type: true },
+  });
 
   return {
-    url: `/uploads/${fileName}`,
-    fileName,
-    type: isImage ? 'IMAGE' : 'DOCUMENT',
+    url: `/api/media/${asset.id}`,
+    fileName: asset.fileName,
+    type: asset.type === 'DOCUMENT' ? 'DOCUMENT' : 'IMAGE',
   };
 }
 

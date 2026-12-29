@@ -10,6 +10,7 @@ import { createOrder, updateOrderStatus } from '../src/lib/services/orders';
 import { createQuotation, respondToQuotation, acceptQuotation } from '../src/lib/services/quotations';
 import { getSalesAnalytics } from '../src/lib/services/analytics';
 import { generateTotpSecret, computeTotpCode, verifyTotpCode } from '../src/lib/totp';
+import { saveUploadedFile } from '../src/lib/storage';
 import { processTelegramUpdate } from '../src/lib/telegram/router';
 import { clearCapturedMessages, getCapturedMessages } from '../src/lib/telegram/api';
 
@@ -150,7 +151,20 @@ async function run() {
   assert(stats.totalSuzukiModels >= 8 && stats.totalBydModels >= 8 && stats.totalAvailableStockUnits > 0);
   console.log(`✅ 9. Live analytics verified (Suzuki=${stats.totalSuzukiModels}, BYD=${stats.totalBydModels}, Units=${stats.totalAvailableStockUnits}, Rev=$${stats.totalRevenueUsd})`);
 
-  console.log('\n🎉 ALL 9 SELI E2E VERIFICATION CHECKS PASSED!');
+  // 10. Serverless-safe MediaAsset upload persistence
+  const pngBytes = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+    'base64'
+  );
+  const saved = await saveUploadedFile(pngBytes, 'image/png', true);
+  assert(saved.url.startsWith('/api/media/'), `Expected /api/media/ URL, got ${saved.url}`);
+  const mediaId = saved.url.replace('/api/media/', '');
+  const asset = await db.mediaAsset.findUnique({ where: { id: mediaId } });
+  assert(asset && asset.sizeBytes === pngBytes.byteLength, 'MediaAsset must persist in DB');
+  await db.mediaAsset.delete({ where: { id: mediaId } });
+  console.log('✅ 10. Serverless-safe MediaAsset DB upload & cleanup verified');
+
+  console.log('\n🎉 ALL 10 SELI E2E VERIFICATION CHECKS PASSED!');
 }
 
 run()

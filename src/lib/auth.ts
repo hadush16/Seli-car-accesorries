@@ -53,7 +53,8 @@ export async function verifySessionToken(token: string): Promise<SessionPayload 
   }
 }
 
-const isSecureCookie = (process.env.NEXT_PUBLIC_APP_URL ?? '').startsWith('https://');
+const isSecureCookie =
+  process.env.VERCEL === '1' || (process.env.NEXT_PUBLIC_APP_URL ?? '').startsWith('https://');
 
 export async function setSessionCookie(response: NextResponse, payload: SessionPayload) {
   const token = await signSessionToken(payload);

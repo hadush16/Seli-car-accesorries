@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Star, ShoppingCart, Heart, GitCompare, CheckCircle2, AlertTriangle, HelpCircle, Globe } from 'lucide-react';
+import { ShoppingCart, Heart, CheckCircle2, AlertTriangle, Globe } from 'lucide-react';
 import { useStore } from './StoreProvider';
 
 export interface ProductCardData {
@@ -31,11 +31,9 @@ export interface ProductCardData {
 }
 
 export function ProductCard({ product }: { product: ProductCardData }) {
-  const { addToCart, formatPrice, wishlistIds, toggleWishlist, compareIds, toggleCompare, selectedVehicle } =
-    useStore();
+  const { addToCart, formatPrice, wishlistIds, toggleWishlist, selectedVehicle } = useStore();
 
   const saved = wishlistIds.includes(product.id);
-  const compared = compareIds.includes(product.id);
   const discount =
     product.discountPercent ??
     (product.originalPrice > product.sellingPrice
@@ -48,29 +46,22 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   const compatBadge = () => {
     if (product.compatibility === 'COMPATIBLE') {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-500/15 dark:border-emerald-500/30 dark:text-emerald-400">
           <CheckCircle2 className="h-3 w-3" /> Fits {selectedVehicle?.model}
         </span>
       );
     }
     if (product.compatibility === 'INCOMPATIBLE') {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-rose-500/15 border border-rose-500/30 px-2 py-0.5 text-[10px] font-bold text-rose-600 dark:text-rose-400">
+        <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 border border-rose-200 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-500/15 dark:border-rose-500/30 dark:text-rose-400">
           <AlertTriangle className="h-3 w-3" /> Not Matched
         </span>
       );
     }
     if (product.isUniversalFit || product.compatibility === 'UNIVERSAL') {
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-blue-500/15 border border-blue-500/30 px-2 py-0.5 text-[10px] font-bold text-seli-blue">
+        <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 border border-blue-200 px-2 py-0.5 text-[10px] font-bold text-seli-blue dark:bg-seli-blue/15 dark:border-seli-blue/30">
           <Globe className="h-3 w-3" /> Universal
-        </span>
-      );
-    }
-    if (selectedVehicle && product.compatibility === 'UNKNOWN') {
-      return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-slate-500/15 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:text-slate-300">
-          <HelpCircle className="h-3 w-3" /> Verify Fit
         </span>
       );
     }
@@ -78,7 +69,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   };
 
   return (
-    <div className="group flex flex-col rounded-2xl border border-slate-200 bg-white overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:border-seli-blue/50 dark:border-obsidian-700 dark:bg-obsidian-900">
+    <div className="group flex flex-col rounded-2xl border border-slate-200 bg-white overflow-hidden transition hover:shadow-lg hover:border-seli-blue/60 dark:border-obsidian-800 dark:bg-obsidian-900">
       <div className="relative aspect-[4/3] overflow-hidden bg-slate-100 dark:bg-obsidian-800">
         <Link href={`/products/${product.slug}`} className="block h-full w-full">
           <img
@@ -89,15 +80,14 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           />
         </Link>
 
-        {/* Top badges */}
-        <div className="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
+        <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
           {product.manufacturer && (
             <span
-              className={`rounded-md px-2 py-0.5 text-[10px] font-extrabold text-white shadow ${
+              className={`rounded-md px-2 py-0.5 text-[10px] font-extrabold text-white ${
                 isByd ? 'bg-seli-blue' : product.manufacturer === 'SUZUKI' ? 'bg-seli-red' : 'bg-obsidian-950'
               }`}
             >
-              {product.manufacturer === 'BOTH' ? 'SZ/BYD' : product.manufacturer}
+              {product.manufacturer === 'BOTH' ? 'SZ / BYD' : product.manufacturer}
             </span>
           )}
           {discount > 0 && (
@@ -105,34 +95,17 @@ export function ProductCard({ product }: { product: ProductCardData }) {
               -{discount}%
             </span>
           )}
-          {product.productType && (
-            <span className="rounded-md bg-white/90 px-1.5 py-0.5 text-[9px] font-extrabold text-obsidian-950">
-              {product.productType}
-            </span>
-          )}
         </div>
 
-        {/* Actions */}
-        <div className="absolute top-2.5 right-2.5 flex flex-col gap-1.5">
-          <button
-            onClick={() => toggleWishlist(product.id)}
-            aria-label="Toggle wishlist"
-            className={`flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition ${
-              saved ? 'bg-seli-red text-white' : 'bg-black/50 text-white hover:bg-seli-red'
-            }`}
-          >
-            <Heart className={`h-3.5 w-3.5 ${saved ? 'fill-current' : ''}`} />
-          </button>
-          <button
-            onClick={() => toggleCompare(product.id)}
-            aria-label="Toggle compare"
-            className={`flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition ${
-              compared ? 'bg-seli-blue text-white' : 'bg-black/50 text-white hover:bg-seli-blue'
-            }`}
-          >
-            <GitCompare className="h-3.5 w-3.5" />
-          </button>
-        </div>
+        <button
+          onClick={() => toggleWishlist(product.id)}
+          aria-label="Toggle wishlist"
+          className={`absolute top-2.5 right-2.5 flex h-8 w-8 items-center justify-center rounded-full transition ${
+            saved ? 'bg-seli-red text-white' : 'bg-white/90 text-slate-700 hover:bg-seli-red hover:text-white'
+          }`}
+        >
+          <Heart className={`h-3.5 w-3.5 ${saved ? 'fill-current' : ''}`} />
+        </button>
 
         {!inStock && (
           <div className="absolute inset-0 flex items-center justify-center bg-black/55">
@@ -145,35 +118,28 @@ export function ProductCard({ product }: { product: ProductCardData }) {
 
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-center justify-between gap-2 mb-1">
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 truncate">
-            {product.brand?.name ?? product.category?.name ?? 'SELI'}
+          <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500 truncate">
+            {product.productType || product.brand?.name || 'SELI'}
           </span>
           {compatBadge()}
         </div>
 
         <Link
           href={`/products/${product.slug}`}
-          className="text-sm font-bold leading-snug text-obsidian-950 line-clamp-2 hover:text-seli-blue dark:text-white min-h-[2.4rem]"
+          className="text-sm font-extrabold leading-snug text-obsidian-950 line-clamp-2 hover:text-seli-blue dark:text-white min-h-[2.45rem]"
         >
           {product.name}
         </Link>
 
         {(product.oemNumber || product.partNumber) && (
-          <div className="mt-1 text-[10px] font-mono text-slate-500 truncate">
+          <div className="mt-1 text-[11px] font-mono text-slate-500 truncate">
             OEM: {product.oemNumber || product.partNumber}
           </div>
         )}
 
-        <div className="flex items-center gap-1.5 mt-1.5">
-          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-          <span className="text-xs font-semibold">{product.averageRating.toFixed(1)}</span>
-          <span className="text-[11px] text-slate-400">({product.reviewCount})</span>
-          <span className="ml-auto text-[10px] font-mono text-slate-400">{product.sku}</span>
-        </div>
-
-        <div className="mt-auto pt-3 flex items-end justify-between gap-2">
+        <div className="mt-auto pt-3 flex items-end justify-between gap-2 border-t border-slate-100 dark:border-obsidian-800">
           <div>
-            <div className="text-lg font-extrabold text-obsidian-950 dark:text-white">
+            <div className="text-lg font-black text-obsidian-950 dark:text-white">
               {formatPrice(product.sellingPrice)}
             </div>
             {discount > 0 && (
@@ -201,7 +167,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
                       : undefined,
               })
             }
-            className="inline-flex items-center gap-1.5 rounded-xl bg-seli-blue px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-seli-blue-dark disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-seli-blue px-3.5 py-2 text-xs font-bold text-white transition hover:bg-seli-blue-dark disabled:opacity-40 disabled:cursor-not-allowed"
           >
             <ShoppingCart className="h-3.5 w-3.5" /> Add
           </button>

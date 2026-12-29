@@ -1,5 +1,6 @@
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {
@@ -952,4 +953,18 @@ model Testimonial {
   isFeatured   Boolean  @default(true)
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
+}
+
+// ============================================================
+// SERVERLESS-SAFE MEDIA UPLOADS (IMAGES & PDFs)
+// ============================================================
+
+model MediaAsset {
+  id         String   @id @default(cuid())
+  fileName   String
+  mimeType   String
+  type       String   @default("IMAGE") // IMAGE, DOCUMENT
+  dataBase64 String
+  sizeBytes  Int
+  createdAt  DateTime @default(now())
 }
